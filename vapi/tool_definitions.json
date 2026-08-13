@@ -1,0 +1,83 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "verify_customer",
+      "description": "Verifies customer identity against the mock customer record using the last 4 digits of PAN or birth year. This must succeed before any debt information is disclosed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": { "type": "string", "description": "Customer account ID, e.g. ACC-88392" },
+          "verification_code": { "type": "string", "description": "4-digit PAN suffix or birth year supplied by the customer" }
+        },
+        "required": ["account_id", "verification_code"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "log_promise_to_pay",
+      "description": "Logs an agreed Promise-to-Pay date and amount. Only permitted after customer verification.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": { "type": "string" },
+          "ptp_date": { "type": "string", "description": "ISO-8601 calendar date, e.g. 2026-08-14" },
+          "amount": { "type": "number", "description": "Amount customer agreed to pay" }
+        },
+        "required": ["account_id", "ptp_date", "amount"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_payment_link",
+      "description": "Sends a mock payment link via SMS or WhatsApp. Only permitted after customer verification.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": { "type": "string" },
+          "channel": { "type": "string", "enum": ["SMS", "WhatsApp", "BOTH"] }
+        },
+        "required": ["account_id", "channel"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "escalate_to_agent",
+      "description": "Routes hardship or dispute cases to a human/resolution desk. Debt-sensitive details are not returned by this tool.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": { "type": "string" },
+          "reason": { "type": "string", "enum": ["HARDSHIP_REQUEST", "DISPUTE"] },
+          "notes": { "type": "string" }
+        },
+        "required": ["account_id", "reason"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mark_disposition",
+      "description": "Logs the final call outcome.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["PTP_AGREED", "ALREADY_PAID", "DISPUTED", "HARDSHIP_ESCALATED", "WRONG_PERSON", "DO_NOT_CALL", "NO_RESPONSE"]
+          },
+          "notes": { "type": "string" }
+        },
+        "required": ["account_id", "status"]
+      }
+    }
+  }
+]

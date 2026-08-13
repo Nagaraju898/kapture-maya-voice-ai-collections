@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant Telephony as Telephony / Web Call
+    participant Vapi as Vapi Engine
+    participant STT as Deepgram Nova-2
+    participant LLM as GPT-4o / GPT-4o-mini
+    participant API as Mock Express Webhook
+    participant TTS as ElevenLabs / Cartesia
+
+    Customer->>Telephony: Answers call
+    Telephony->>Vapi: Audio
+    Vapi->>STT: Stream audio
+    STT-->>Vapi: Transcript
+    Vapi->>LLM: State + transcript
+    LLM-->>Vapi: Ask verification
+    Vapi->>TTS: Synthesize
+    TTS-->>Customer: Verification question
+    Customer->>Vapi: Code
+    Vapi->>LLM: Code transcript
+    LLM->>API: verify_customer
+    API-->>LLM: verified
+    LLM->>API: action tool after auth
+    API-->>LLM: result
+    LLM-->>Vapi: Response
+    Vapi->>TTS: Synthesize
+    TTS-->>Customer: Response
